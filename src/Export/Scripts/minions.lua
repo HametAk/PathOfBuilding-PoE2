@@ -315,7 +315,9 @@ directiveTable.emit = function(state, args, out)
 	end
 	out:write('\tbaseMovementSpeed = ', monsterVariety.MovementSpeed, ',\n')
 	if monsterVariety.ExperienceMultiplier then
-		out:write('\tspectreReservation = ', math.floor(((monsterVariety.ExperienceMultiplier/100) ^ 0.75) * 50), ',\n')
+		-- Weaker monsters cost less Spirit since 1.0: 35% less at 100% experience or lower, scaling to no reduction at 180%
+		local spectreReduction = 0.35 * math.max(math.min((180 - monsterVariety.ExperienceMultiplier) / 80, 1), 0)
+		out:write('\tspectreReservation = ', math.floor(((monsterVariety.ExperienceMultiplier/100) ^ 0.75) * 50 * (1 - spectreReduction)), ',\n')
 		out:write('\tcompanionReservation = ', (math.floor(math.sqrt(monsterVariety.ExperienceMultiplier / 100) * 100) / 100 * 30), ',\n')
 	end
 	if monsterVariety.MonsterCategory then
